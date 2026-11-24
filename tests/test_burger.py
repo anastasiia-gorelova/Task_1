@@ -2,32 +2,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from praktikum.bun import Bun
 from praktikum.burger import Burger
 from praktikum.ingredient import Ingredient
 from praktikum.ingredient_types import INGREDIENT_TYPE_FILLING, INGREDIENT_TYPE_SAUCE
-
-
-@pytest.fixture
-def bun():
-    bun = Mock(spec=Bun)
-    bun.get_name.return_value = 'brioche'
-    bun.get_price.return_value = 12.5
-    return bun
-
-
-@pytest.fixture
-def ingredients():
-    sauce = Mock(spec=Ingredient)
-    sauce.get_name.return_value = 'mustard'
-    sauce.get_type.return_value = INGREDIENT_TYPE_SAUCE
-    sauce.get_price.return_value = 3.5
-
-    filling = Mock(spec=Ingredient)
-    filling.get_name.return_value = 'cutlet'
-    filling.get_type.return_value = INGREDIENT_TYPE_FILLING
-    filling.get_price.return_value = 25
-    return [sauce, filling]
+from tests import data
 
 
 def test_set_buns_assigns_selected_bun(bun):
@@ -63,7 +41,7 @@ def test_move_ingredient_preserves_other_layers(ingredients):
     assert burger.ingredients == [cheese, sauce, filling]
 
 
-@pytest.mark.parametrize('layer_count, expected_price', [(0, 25.0), (2, 53.5)])
+@pytest.mark.parametrize('layer_count, expected_price', [(0, data.BUN_HALVES_PRICE), (2, data.BURGER_PRICE)])
 def test_price_includes_both_bun_halves_and_every_layer(
     bun, ingredients, layer_count, expected_price
 ):
@@ -80,9 +58,9 @@ def test_receipt_shows_layers_in_order_and_total(bun, ingredients):
     burger.ingredients = ingredients
 
     assert burger.get_receipt() == (
-        '(==== brioche ====)\n'
-        '= sauce mustard =\n'
-        '= filling cutlet =\n'
-        '(==== brioche ====)\n\n'
-        'Price: 53.5'
+        f'(==== {data.BUN_NAME} ====)\n'
+        f'= {INGREDIENT_TYPE_SAUCE.lower()} {data.SAUCE_NAME} =\n'
+        f'= {INGREDIENT_TYPE_FILLING.lower()} {data.FILLING_NAME} =\n'
+        f'(==== {data.BUN_NAME} ====)\n\n'
+        f'Price: {data.BURGER_PRICE}'
     )

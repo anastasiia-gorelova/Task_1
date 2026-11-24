@@ -1,7 +1,14 @@
 from praktikum.bun import Bun
+from tests import data
 
 
-def test_bun_returns_its_name_and_price():
-    bun = Bun('brioche', 12.5)
+def test_bun_get_name():
+    bun = Bun(data.BUN_NAME, data.BUN_PRICE)
 
-    assert (bun.get_name(), bun.get_price()) == ('brioche', 12.5)
+    assert bun.get_name() == data.BUN_NAME
+
+
+def test_bun_get_price():
+    bun = Bun(data.BUN_NAME, data.BUN_PRICE)
+
+    assert bun.get_price() == data.BUN_PRICE
